@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e8ff47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GymPlan">
+<meta name="description" content="Beginner 8-week workout plan with video tutorials">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>My Gym Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --card: #161616;
+    --border: #252525;
+    --border2: #2e2e2e;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #777;
+    --muted2: #444;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: calc(80px + var(--safe-bottom));
+    overscroll-behavior: none;
+  }
+
+  /* ── TOP STATUS BAR SAFE AREA ── */
+  .safe-top { height: calc(var(--safe-top) + 8px); background: var(--bg); }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 10px 0 8px;
+    cursor: pointer;
+    gap: 4px;
+    transition: color 0.2s;
+    color: var(--muted);
+    border: none; background: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; line-height: 1; }
+  .nav-label { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 0 16px; }
+  .page.active { display: block; }
+
+  /* ── SHARED ── */
+  .container { max-width: 640px; margin: 0 auto; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(232,255,71,0.08);
+    border: 1px solid rgba(232,255,71,0.2);
+    color: var(--accent);
+    font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 100px; margin-bottom: 16px;
+  }
+
+  .sec {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px; letter-spacing: 4px; color: var(--muted2);
+    text-transform: uppercase; margin: 32px 0 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .sec::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── HOME PAGE ── */
+  .hero {
+    text-align: center; padding: 36px 0 24px; position: relative;
+  }
+  .hero::before {
+    content: ''; position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 300px; height: 200px;
+    background: radial-gradient(ellipse, rgba(232,255,71,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 18vw, 80px);
+    line-height: 0.9; letter-spacing: 3px;
+  }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero p { color: var(--muted); font-size: 13px; margin-top: 14px; line-height: 1.6; max-width: 300px; margin-inline: auto; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 0;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 10px; text-align: center;
+  }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 34px; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 1px; }
+
+  .goals { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 8px; }
+  .goal {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 100px; padding: 6px 12px; font-size: 12px; font-weight: 500;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── TODAY CARD ── */
+  .today-card {
+    background: linear-gradient(135deg, rgba(232,255,71,0.08), rgba(232,255,71,0.03));
+    border: 1px solid rgba(232,255,71,0.2);
+    border-radius: 18px; padding: 22px; margin: 20px 0;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .today-card:active { transform: scale(0.98); }
+  .today-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .today-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
+  .today-title { font-size: 20px; font-weight: 700; }
+  .today-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .today-arrow { font-size: 22px; color: var(--accent); margin-top: 4px; }
+  .today-meta { display: flex; gap: 12px; margin-top: 16px; }
+  .today-stat { font-size: 12px; color: var(--muted); }
+  .today-stat strong { color: var(--text); }
+
+  /* ── WEEKLY OVERVIEW ── */
+  .week-scroll {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding-bottom: 8px; margin: 0 -16px; padding: 0 16px 8px;
+    scrollbar-width: none;
+  }
+  .week-scroll::-webkit-scrollbar { display: none; }
+  .day-pill {
+    flex-shrink: 0;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; text-align: center;
+    cursor: pointer; min-width: 64px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .day-pill:active { background: #1f1f1f; }
+  .day-pill.workout { border-color: rgba(232,255,71,0.15); }
+  .day-pill.today { border-color: var(--accent); background: rgba(232,255,71,0.06); }
+  .dp-day { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+  .dp-icon { font-size: 20px; margin: 4px 0; }
+  .dp-type { font-size: 10px; color: var(--muted); }
+  .day-pill.today .dp-day { color: var(--accent); }
+
+  /* ── WORKOUT PAGE ── */
+  .day-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; margin-bottom: 10px; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .day-card.open { border-color: #333; }
+
+  .day-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px; cursor: pointer; user-select: none; gap: 10px;
+  }
+  .day-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+  .day-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 36px; line-height: 1;
+    color: var(--border2); min-width: 30px; flex-shrink: 0;
+    transition: color 0.2s;
+  }
+  .day-card.open .day-num { color: var(--accent); }
+  .day-info h3 { font-size: 15px; font-weight: 600; }
+  .day-info p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .right-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .dtag {
+    font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 5px;
+  }
+  .t-work { background: rgba(232,255,71,0.1); color: var(--accent); }
+  .t-rest { background: rgba(96,165,250,0.1); color: var(--blue); }
+  .t-cardio { background: rgba(255,107,53,0.1); color: var(--accent2); }
+  .chev { color: var(--muted); font-size: 14px; transition: transform 0.3s; }
+  .day-card.open .chev { transform: rotate(180deg); }
+
+  .day-body { display: none; padding: 4px 18px 20px; border-top: 1px solid var(--border); }
+  .day-card.open .day-body { display: block; }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 8px; }
+  .chip {
+    font-size: 11px; color: var(--muted);
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 8px;
+  }
+
+  /* ── EXERCISE ROW ── */
+  .ex-row {
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 12px; padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    align-items: start;
+  }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-name { font-size: 14px; font-weight: 600; }
+  .ex-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .ex-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .sets-badge { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--accent); line-height: 1; white-space: nowrap; }
+  .rest-badge { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .vid-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 7px;
+    background: rgba(255,0,0,0.08); border: 1px solid rgba(255,0,0,0.2);
+    color: #ff5555; font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 4px 9px; border-radius: 6px; text-decoration: none;
+  }
+
+  /* ── TIPS ── */
+  .tips { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .tip { display: flex; gap: 9px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .tip-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── NUTRITION PAGE ── */
+  .nut-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; margin-bottom: 12px;
+  }
+  .nut-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; letter-spacing: 1px; color: var(--accent); margin-bottom: 14px;
+  }
+  .nut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ni h4 { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .ni p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* meal table */
+  .meal-table { width: 100%; border-collapse: collapse; }
+  .meal-table td { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; vertical-align: top; }
+  .meal-table tr:last-child td { border-bottom: none; }
+  .meal-time { color: var(--accent); font-weight: 600; font-size: 11px; padding-right: 14px; white-space: nowrap; width: 1%; }
+
+  /* ── PROGRESS PAGE ── */
+  .wk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .wk {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px;
+  }
+  .wk-lbl { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .wk p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .rule-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; margin-bottom: 12px;
+  }
+  .rule-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; letter-spacing: 1px; color: var(--accent); margin-bottom: 14px;
+  }
+
+  /* ── CHANNELS ── */
+  .channels { display: flex; flex-direction: column; gap: 10px; }
+  .channel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px;
+    text-decoration: none; color: var(--text);
+    display: flex; align-items: center; gap: 14px;
+    transition: border-color 0.2s;
+  }
+  .channel:active { border-color: var(--accent); }
+  .ch-icon { font-size: 28px; flex-shrink: 0; }
+  .ch-name { font-size: 14px; font-weight: 600; }
+  .ch-desc { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .ch-tag {
+    display: inline-block; font-size: 9px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 4px;
+    background: rgba(232,255,71,0.1); color: var(--accent);
+    margin-top: 5px;
+  }
+
+  /* install banner */
+  #install-banner {
+    display: none;
+    position: fixed; top: calc(var(--safe-top) + 8px); left: 12px; right: 12px;
+    background: var(--accent); color: #000;
+    border-radius: 14px; padding: 14px 16px;
+    z-index: 200; align-items: center; gap: 12px;
+    box-shadow: 0 8px 32px rgba(232,255,71,0.3);
+  }
+  #install-banner.show { display: flex; }
+  #install-banner p { flex: 1; font-size: 13px; font-weight: 600; }
+  #install-btn { background: #000; color: var(--accent); border: none; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  #dismiss-btn { background: none; border: none; font-size: 18px; cursor: pointer; color: rgba(0,0,0,0.5); padding: 0 4px; }
+
+  a { color: var(--accent); }
+
+  @media (max-width: 380px) {
+    .nut-grid { grid-template-columns: 1fr; }
+    .wk-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="safe-top"></div>
+
+<!-- ══════════════ INSTALL BANNER ══════════════ -->
+<div id="install-banner">
+  <p>⚡ Add GymPlan to your home screen!</p>
+  <button id="install-btn">Install</button>
+  <button id="dismiss-btn">✕</button>
+</div>
+
+<!-- ══════════════ HOME PAGE ══════════════ -->
+<div class="page active" id="page-home">
+<div class="container">
+  <div class="hero">
+    <div class="pill">⚡ Beginner · Phase 1 · 8 Weeks</div>
+    <h1>YOUR<br><em>GYM</em><br>PLAN</h1>
+    <p>Full-body recomposition. Burn fat, build muscle. Vegetarian edition with video tutorials.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Days/Week</div></div>
+    <div class="stat"><div class="stat-num">45–60</div><div class="stat-label">Min/Session</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Weeks</div></div>
+  </div>
+
+  <div class="goals">
+    <div class="goal"><span class="dot" style="background:#e8ff47"></span>Belly Fat</div>
+    <div class="goal"><span class="dot" style="background:#ff6b35"></span>Chest Fat</div>
+    <div class="goal"><span class="dot" style="background:#4ade80"></span>Muscle</div>
+    <div class="goal"><span class="dot" style="background:#7c6fff"></span>Vegetarian</div>
+  </div>
+
+  <div class="today-card" onclick="goToWorkout()">
+    <div class="today-top">
+      <div>
+        <div class="today-label" id="today-label">Today's Session</div>
+        <div class="today-title" id="today-title">Loading...</div>
+        <div class="today-sub" id="today-sub"></div>
+      </div>
+      <div class="today-arrow">→</div>
+    </div>
+    <div class="today-meta">
+      <div class="today-stat" id="today-duration"></div>
+      <div class="today-stat" id="today-type"></div>
+    </div>
+  </div>
+
+  <div class="sec">This Week</div>
+  <div class="week-scroll" id="week-scroll"></div>
+
+  <div class="sec">Key Rules</div>
+  <div class="tips" style="margin-bottom: 16px;">
+    <div class="tip"><span class="tip-icon">📈</span><span><strong>Progressive overload:</strong> Add 1–2 kg every 1–2 weeks. This builds muscle.</span></div>
+    <div class="tip"><span class="tip-icon">🎯</span><span><strong>Form first:</strong> Watch video tutorials before each exercise. Injury = missed weeks.</span></div>
+    <div class="tip"><span class="tip-icon">😴</span><span><strong>Sleep 7–9 hours:</strong> Growth hormone peaks during deep sleep.</span></div>
+    <div class="tip"><span class="tip-icon">🔄</span><span><strong>Consistency beats intensity:</strong> Showing up 3x/week for 3 months beats 6x/week then quitting.</span></div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ WORKOUT PAGE ══════════════ -->
+<div class="page" id="page-workout">
+<div class="container">
+  <div style="padding: 28px 0 8px;">
+    <div class="pill">💪 7-Day Schedule</div>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;">WORKOUT <span style="color:var(--accent)">PLAN</span></h2>
+  </div>
+
+  <!-- DAY 1 -->
+  <div class="day-card open" onclick="toggleDay(this)">
+    <div class="day-header">
+      <div class="day-left">
+        <div class="day-num">01</div>
+        <div class="day-info"><h3>Full Body — A</h3><p>Monday · Chest + Back + Core</p></div>
+      </div>
+      <div class="right-group"><span class="dtag t-work">Workout</span><span class="chev">▾</span></div>
+    </div>
+    <div class="day-body">
+      <div class="chips"><span class="chip">🔥 Warm-up 5–10 min</span><span class="chip">⏱ ~50 min</span></div>
+      <div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Incline Push-ups / Chest Press</div>
+            <div class="ex-sub">Upper chest — key for reducing chest fat</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=IODxDxX7oi4" target="_blank">▶ Jeff Nippard Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 10</div><div class="rest-badge">Rest 60s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Lat Pulldown (machine)</div>
+            <div class="ex-sub">Wide back + posture — how to use cable machine</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=CAwf7n6Luuc" target="_blank">▶ Machine Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 12</div><div class="rest-badge">Rest 60s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Goblet Squat (dumbbell)</div>
+            <div class="ex-sub">Largest muscles = most calorie burn</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=MeIiIdhvXT4" target="_blank">▶ Alan Thrall Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 12</div><div class="rest-badge">Rest 60s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Dumbbell Shoulder Press</div>
+            <div class="ex-sub">Wider shoulders = slimmer waist appearance</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=qEwKCR5JCog" target="_blank">▶ Jeremy Ethier Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 10</div><div class="rest-badge">Rest 60s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Forearm Plank</div>
+            <div class="ex-sub">Core foundation — targets deep belly muscles</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=pSHjTRCQxIw" target="_blank">▶ Athlean-X Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 30s</div><div class="rest-badge">Rest 45s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Treadmill Brisk Walk / Jog</div>
+            <div class="ex-sub">Cool-down cardio · How to use treadmill</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=5-4dQdgMOO0" target="_blank">▶ Treadmill Guide</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">15 min</div><div class="rest-badge">End</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-header">
+      <div class="day-left">
+        <div class="day-num">02</div>
+        <div class="day-info"><h3>Active Rest / Cardio</h3><p>Tuesday · Low intensity recovery</p></div>
+      </div>
+      <div class="right-group"><span class="dtag t-cardio">Cardio</span><span class="chev">▾</span></div>
+    </div>
+    <div class="day-body">
+      <div class="tips">
+        <div class="tip"><span class="tip-icon">🏃</span><span><strong>Option A:</strong> 30-min brisk walk on treadmill</span></div>
+        <div class="tip"><span class="tip-icon">🚴</span><span><strong>Option B:</strong> 20 min stationary bike — <a href="https://www.youtube.com/watch?v=8GHfUMwkCYQ" target="_blank">bike guide ↗</a></span></div>
+        <div class="tip"><span class="tip-icon">🧘</span><span><strong>Option C:</strong> Stretching / yoga — <a href="https://www.youtube.com/watch?v=VaoV1PrYft4" target="_blank">10 min stretch ↗</a></span></div>
+        <div class="tip"><span class="tip-icon">💡</span><span>Active rest burns calories AND helps muscles recover faster</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 3 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-header">
+      <div class="day-left">
+        <div class="day-num">03</div>
+        <div class="day-info"><h3>Full Body — B</h3><p>Wednesday · Legs + Shoulders + Core</p></div>
+      </div>
+      <div class="right-group"><span class="dtag t-work">Workout</span><span class="chev">▾</span></div>
+    </div>
+    <div class="day-body">
+      <div class="chips"><span class="chip">🔥 Warm-up 5–10 min</span><span class="chip">🦵 Lower body dominant</span></div>
+      <div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Leg Press (machine)</div>
+            <div class="ex-sub">Safer than barbell squat for beginners</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=IZxyjW7MPJQ" target="_blank">▶ Jeremy Ethier Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 12</div><div class="rest-badge">Rest 60s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Dumbbell Romanian Deadlift</div>
+            <div class="ex-sub">Hamstrings + glutes + lower back</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=hCDzSR6bW10" target="_blank">▶ Jeff Nippard Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 10</div><div class="rest-badge">Rest 60s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Seated Cable Row (machine)</div>
+            <div class="ex-sub">Upper + mid back — machine setup guide</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=GZbfZ033f74" target="_blank">▶ Athlean-X Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 12</div><div class="rest-badge">Rest 60s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Dumbbell Lateral Raise</div>
+            <div class="ex-sub">Side delts — widens shoulders visually</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=3VcKaXpzqRo" target="_blank">▶ Jeff Nippard Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 12</div><div class="rest-badge">Rest 45s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Bicycle Crunches</div>
+            <div class="ex-sub">Obliques + lower abs — #1 rated ab exercise</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=9FGilxCbdz8" target="_blank">▶ Athlean-X Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 20</div><div class="rest-badge">Rest 45s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Elliptical Cool-down</div>
+            <div class="ex-sub">Low impact full body — how to use elliptical</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=CS9bGp6OBEM" target="_blank">▶ Elliptical Guide</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">10 min</div><div class="rest-badge">End</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 4 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-header">
+      <div class="day-left">
+        <div class="day-num">04</div>
+        <div class="day-info"><h3>Rest Day</h3><p>Thursday · Full recovery</p></div>
+      </div>
+      <div class="right-group"><span class="dtag t-rest">Rest</span><span class="chev">▾</span></div>
+    </div>
+    <div class="day-body">
+      <div class="tips">
+        <div class="tip"><span class="tip-icon">💤</span><span>Muscles grow during rest, not during workouts. Sleep 7–9 hours.</span></div>
+        <div class="tip"><span class="tip-icon">🥛</span><span>Hit protein target today — paneer + soya + milk + curd</span></div>
+        <div class="tip"><span class="tip-icon">💧</span><span>3–4L of water minimum</span></div>
+        <div class="tip"><span class="tip-icon">📖</span><span>Watch Day 5 tutorials tonight so you're prepared tomorrow</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 5 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-header">
+      <div class="day-left">
+        <div class="day-num">05</div>
+        <div class="day-info"><h3>Full Body — C</h3><p>Friday · Chest + Arms + HIIT</p></div>
+      </div>
+      <div class="right-group"><span class="dtag t-work">Workout</span><span class="chev">▾</span></div>
+    </div>
+    <div class="day-body">
+      <div class="chips"><span class="chip">🔥 Warm-up 5–10 min</span><span class="chip">⚡ HIIT finish</span></div>
+      <div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Flat Dumbbell Chest Press</div>
+            <div class="ex-sub">Core chest builder — main chest reshaper</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=VmB1G1K7v94" target="_blank">▶ Jeremy Ethier Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 10</div><div class="rest-badge">Rest 60s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Cable Chest Fly (machine)</div>
+            <div class="ex-sub">Inner chest — best for reducing chest fat</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=Iwe6AmxVf7o" target="_blank">▶ Machine Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 12</div><div class="rest-badge">Rest 60s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Dumbbell Bicep Curl (alternating)</div>
+            <div class="ex-sub">Slow controlled movement — feel the squeeze</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=ykJmrZ5v0Oo" target="_blank">▶ Jeff Nippard Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 12</div><div class="rest-badge">Rest 45s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Tricep Pushdown (cable)</div>
+            <div class="ex-sub">Triceps = 2/3 of upper arm size</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=2-LAMcpzODU" target="_blank">▶ Athlean-X Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 12</div><div class="rest-badge">Rest 45s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Bench / Hanging Leg Raises</div>
+            <div class="ex-sub">Lower abs — targets lower belly area directly</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=hdng3Nm1x_E" target="_blank">▶ Athlean-X Tutorial</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">3 × 15</div><div class="rest-badge">Rest 45s</div></div>
+        </div>
+        <div class="ex-row">
+          <div>
+            <div class="ex-name">Treadmill HIIT (30s sprint / 60s walk)</div>
+            <div class="ex-sub">×8 rounds — best cardio for fat loss</div>
+            <a class="vid-btn" href="https://www.youtube.com/watch?v=aYoGs8CQGAM" target="_blank">▶ HIIT Guide</a>
+          </div>
+          <div class="ex-meta"><div class="sets-badge">~12 min</div><div class="rest-badge">End</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 6 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-header">
+      <div class="day-left">
+        <div class="day-num">06</div>
+        <div class="day-info"><h3>Steady Cardio</h3><p>Saturday · Fat burning zone</p></div>
+      </div>
+      <div class="right-group"><span class="dtag t-cardio">Cardio</span><span class="chev">▾</span></div>
+    </div>
+    <div class="day-body">
+      <div class="tips">
+        <div class="tip"><span class="tip-icon">🏃</span><span><strong>30–40 min</strong> at 60–70% max HR — conversational pace. Fat oxidation zone.</span></div>
+        <div class="tip"><span class="tip-icon">🚴</span><span>Treadmill incline walk or stationary bike — <a href="https://www.youtube.com/watch?v=8GHfUMwkCYQ" target="_blank">cardio guide ↗</a></span></div>
+        <div class="tip"><span class="tip-icon">🌅</span><span>Morning fasted cardio slightly improves fat oxidation (optional)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY 7 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-header">
+      <div class="day-left">
+        <div class="day-num">07</div>
+        <div class="day-info"><h3>Full Rest Day</h3><p>Sunday · Recharge completely</p></div>
+      </div>
+      <div class="right-group"><span class="dtag t-rest">Rest</span><span class="chev">▾</span></div>
+    </div>
+    <div class="day-body">
+      <div class="tips">
+        <div class="tip"><span class="tip-icon">🔄</span><span>Full rest. No gym, no cardio. Mental recovery matters too.</span></div>
+        <div class="tip"><span class="tip-icon">🍛</span><span>Meal prep for the week — dal, soya chunks, paneer</span></div>
+        <div class="tip"><span class="tip-icon">📸</span><span>Take progress photo every 2 weeks — same time, same lighting</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Learn From These</div>
+  <div class="channels" style="margin-bottom:16px;">
+    <a class="channel" href="https://www.youtube.com/@JeffNippard" target="_blank">
+      <div class="ch-icon">🧬</div>
+      <div><div class="ch-name">Jeff Nippard</div><div class="ch-desc">Science-based form tutorials</div><div class="ch-tag">Form + Science</div></div>
+    </a>
+    <a class="channel" href="https://www.youtube.com/@JeremyEthier" target="_blank">
+      <div class="ch-icon">📊</div>
+      <div><div class="ch-name">Jeremy Ethier</div><div class="ch-desc">Research-backed beginner programs</div><div class="ch-tag">Beginner Friendly</div></div>
+    </a>
+    <a class="channel" href="https://www.youtube.com/@athleanx" target="_blank">
+      <div class="ch-icon">⚡</div>
+      <div><div class="ch-name">Athlean-X</div><div class="ch-desc">Detailed biomechanics, injury prevention</div><div class="ch-tag">Injury Prevention</div></div>
+    </a>
+    <a class="channel" href="https://www.youtube.com/@ScottHermanFitness" target="_blank">
+      <div class="ch-icon">🎓</div>
+      <div><div class="ch-name">ScottHerman Fitness</div><div class="ch-desc">Clear machine tutorials for beginners</div><div class="ch-tag">Machine Tutorials</div></div>
+    </a>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════ NUTRITION PAGE ══════════════ -->
+<div class="page" id="page-nutrition">
+<div class="container">
+  <div style="padding: 28px 0 8px;">
+    <div class="pill">🌱 Vegetarian · No Egg · No Banana</div>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;">NUTRITION <span style="color:var(--accent)">PLAN</span></h2>
+  </div>
+
+  <div class="nut-card">
+    <h3>💪 Protein Sources</h3>
+    <div class="nut-grid">
+      <div class="ni"><h4>🧀 Paneer (best)</h4><p>~18g per 100g. Eat 100–150g daily in any form.</p></div>
+      <div class="ni"><h4>💥 Soya Chunks</h4><p>~52g per 100g dry. Soak + cook. Most underrated source.</p></div>
+      <div class="ni"><h4>🥛 Milk + Curd</h4><p>2 glasses + 1 cup curd = ~22g daily easily.</p></div>
+      <div class="ni"><h4>🫘 Dal + Rajma</h4><p>8–15g per cup. Eat 2 servings daily minimum.</p></div>
+      <div class="ni"><h4>🥜 Peanut Butter</h4><p>2 tbsp = ~8g protein + healthy fats. Great snack.</p></div>
+      <div class="ni"><h4>🥤 Whey Protein</h4><p>Most whey is veg — check label. 1 scoop = ~25g protein.</p></div>
+    </div>
+  </div>
+
+  <div class="nut-card">
+    <h3>🍽️ Daily Meal Schedule</h3>
+    <table class="meal-table">
+      <tr><td class="meal-time">Morning</td><td>Warm water + 5–6 soaked almonds + walnuts</td></tr>
+      <tr><td class="meal-time">Breakfast</td><td>Oats with milk + apple/papaya <br><span style="color:var(--muted);font-size:11px">OR moong dal chilla + curd</span></td></tr>
+      <tr><td class="meal-time">Pre-Workout</td><td>2–3 dates + roasted chana <br><span style="color:var(--muted);font-size:11px">OR brown bread + peanut butter + milk (45 min before)</span></td></tr>
+      <tr><td class="meal-time">Post-Workout</td><td>Whey protein shake + curd rice <br><span style="color:var(--muted);font-size:11px">OR soya chunks + roti (within 45 min)</span></td></tr>
+      <tr><td class="meal-time">Lunch</td><td>Dal + sabzi + 2 roti + curd</td></tr>
+      <tr><td class="meal-time">Evening</td><td>Makhana or roasted chana + buttermilk</td></tr>
+      <tr><td class="meal-time">Dinner</td><td>Paneer/tofu sabzi + 1–2 roti + salad</td></tr>
+    </table>
+  </div>
+
+  <div class="nut-card">
+    <h3>⚡ Nutrition Rules</h3>
+    <div class="tips">
+      <div class="tip"><span class="tip-icon">⚖️</span><span><strong>~1900–2100 kcal/day</strong> with 120–140g protein. Slight deficit = fat loss.</span></div>
+      <div class="tip"><span class="tip-icon">💧</span><span><strong>3–4L water daily</strong> — fat metabolism requires hydration</span></div>
+      <div class="tip"><span class="tip-icon">🚫</span><span><strong>Cut completely:</strong> Maida, deep fried food, packaged snacks, sugary drinks, white bread</span></div>
+      <div class="tip"><span class="tip-icon">🕐</span><span><strong>Don't skip post-workout meal</strong> — this is when your muscles absorb protein most efficiently</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ PROGRESS PAGE ══════════════ -->
+<div class="page" id="page-progress">
+<div class="container">
+  <div style="padding: 28px 0 8px;">
+    <div class="pill">📈 8 Week Roadmap</div>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;">PROGRESS <span style="color:var(--accent)">TRACKER</span></h2>
+  </div>
+
+  <div class="wk-grid" style="margin-bottom:16px;">
+    <div class="wk"><div class="wk-lbl">Weeks 1–2</div><p>Adapting to movement. Focus on form, not weight. Soreness is normal.</p></div>
+    <div class="wk"><div class="wk-lbl">Weeks 3–4</div><p>Strength increases. Start adding weight. Energy and sleep improve.</p></div>
+    <div class="wk"><div class="wk-lbl">Weeks 5–6</div><p>Visible changes — waist tightens, chest firms, shoulders broaden.</p></div>
+    <div class="wk"><div class="wk-lbl">Weeks 7–8</div><p>Major recomposition complete. Ready for 4-day intermediate split.</p></div>
+  </div>
+
+  <div class="rule-card">
+    <h3>📅 Weekly Checklist</h3>
+    <div class="tips">
+      <div class="tip"><span class="tip-icon">✅</span><span>3 strength sessions completed</span></div>
+      <div class="tip"><span class="tip-icon">✅</span><span>Protein target hit every day (120–140g)</span></div>
+      <div class="tip"><span class="tip-icon">✅</span><span>3–4L water daily</span></div>
+      <div class="tip"><span class="tip-icon">✅</span><span>Slept 7–9 hours at least 5 nights</span></div>
+      <div class="tip"><span class="tip-icon">✅</span><span>Added weight or reps vs last week</span></div>
+      <div class="tip"><span class="tip-icon">📸</span><span>Progress photo taken (every 2 weeks)</span></div>
+    </div>
+  </div>
+
+  <div class="rule-card">
+    <h3>⚡ Non-Negotiable Rules</h3>
+    <div class="tips">
+      <div class="tip"><span class="tip-icon">📈</span><span><strong>Progressive overload:</strong> Add 1–2 kg every 1–2 weeks. This is what builds muscle.</span></div>
+      <div class="tip"><span class="tip-icon">🎯</span><span><strong>Form before weight:</strong> Watch the video tutorial for each exercise before doing it.</span></div>
+      <div class="tip"><span class="tip-icon">😴</span><span><strong>Sleep 7–9 hours:</strong> Growth hormone peaks during deep sleep — this IS training.</span></div>
+      <div class="tip"><span class="tip-icon">🚫</span><span><strong>No spot reduction:</strong> Belly/chest fat burns through overall fat loss, not targeted moves.</span></div>
+      <div class="tip"><span class="tip-icon">🌡️</span><span><strong>Always warm up:</strong> 5 min walk + arm circles + leg swings before every session.</span></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════ BOTTOM NAV ══════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchPage('home', this)">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">Home</span>
+  </button>
+  <button class="nav-item" onclick="switchPage('workout', this)">
+    <span class="nav-icon">💪</span>
+    <span class="nav-label">Workout</span>
+  </button>
+  <button class="nav-item" onclick="switchPage('nutrition', this)">
+    <span class="nav-icon">🥗</span>
+    <span class="nav-label">Nutrition</span>
+  </button>
+  <button class="nav-item" onclick="switchPage('progress', this)">
+    <span class="nav-icon">📈</span>
+    <span class="nav-label">Progress</span>
+  </button>
+</nav>
+
+<script>
+  // ── PAGE NAVIGATION ──
+  function switchPage(name, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goToWorkout() {
+    const btn = document.querySelector('.nav-item:nth-child(2)');
+    switchPage('workout', btn);
+  }
+
+  // ── DAY CARD TOGGLE ──
+  function toggleDay(card) {
+    card.classList.toggle('open');
+  }
+
+  // ── TODAY'S SESSION ──
+  const schedule = [
+    { title: "Full Body — A", sub: "Chest + Back + Core", duration: "~50 min", type: "💪 Workout Day", emoji: "🏋️" },
+    { title: "Active Rest / Cardio", sub: "Low intensity recovery", duration: "20–30 min", type: "🚴 Cardio Day", emoji: "🚴" },
+    { title: "Full Body — B", sub: "Legs + Shoulders + Core", duration: "~55 min", type: "💪 Workout Day", emoji: "🏋️" },
+    { title: "Rest Day", sub: "Full recovery — muscles grow now", duration: "Rest", type: "😴 Rest Day", emoji: "😴" },
+    { title: "Full Body — C", sub: "Chest + Arms + HIIT", duration: "~55 min", type: "💪 Workout Day", emoji: "🏋️" },
+    { title: "Steady-State Cardio", sub: "Fat burning zone", duration: "30–40 min", type: "🔥 Cardio Day", emoji: "🏃" },
+    { title: "Full Rest Day", sub: "Recharge completely", duration: "Rest", type: "😴 Rest Day", emoji: "☀️" },
+  ];
+
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  function initHome() {
+    const today = new Date().getDay(); // 0=Sun
+    // Map week: Mon=Day1, Tue=Day2, Wed=Day3, Thu=Day4, Fri=Day5, Sat=Day6, Sun=Day7
+    const dayMap = [6, 0, 1, 2, 3, 4, 5]; // Sun→idx6, Mon→idx0 ...
+    const idx = dayMap[today];
+    const s = schedule[idx];
+
+    document.getElementById('today-title').textContent = s.title;
+    document.getElementById('today-sub').textContent = s.sub;
+    document.getElementById('today-duration').innerHTML = `<strong>${s.duration}</strong>`;
+    document.getElementById('today-type').textContent = s.type;
+
+    // Build week scroll
+    const scroll = document.getElementById('week-scroll');
+    for (let i = 0; i < 7; i++) {
+      const d = (today - today%7 + i) % 7; // not used directly
+      const isToday = i === ((today + 6) % 7); // shift so Mon=0
+      const s2 = schedule[i];
+      const isWorkout = s2.emoji === '🏋️';
+      const pill = document.createElement('div');
+      pill.className = 'day-pill' + (isWorkout ? ' workout' : '') + (isToday ? ' today' : '');
+      const dayOfWeek = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i];
+      pill.innerHTML = `<div class="dp-day">${dayOfWeek}</div><div class="dp-icon">${s2.emoji}</div><div class="dp-type">${isToday ? 'Today' : (s2.emoji==='🏋️'?'Train':'Rest')}</div>`;
+      pill.onclick = () => goToWorkout();
+      scroll.appendChild(pill);
+    }
+  }
+
+  initHome();
+
+  // ── SERVICE WORKER ──
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        console.log('SW registered:', reg.scope);
+      }).catch(err => console.log('SW failed:', err));
+    });
+  }
+
+  // ── INSTALL PROMPT ──
+  let deferredPrompt;
+  const banner = document.getElementById('install-banner');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    banner.classList.add('show');
+  });
+
+  document.getElementById('install-btn').addEventListener('click', async () => {
+    banner.classList.remove('show');
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    }
+  });
+
+  document.getElementById('dismiss-btn').addEventListener('click', () => {
+    banner.classList.remove('show');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    banner.classList.remove('show');
+    console.log('PWA installed!');
+  });
+</script>
+</body>
+</html>
